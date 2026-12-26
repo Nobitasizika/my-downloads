@@ -3,6 +3,7 @@ import uuid
 import asyncio
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 import yt_dlp
 
@@ -15,7 +16,7 @@ DOWNLOAD_DIR.mkdir(exist_ok=True)
 
 class DownloadRequest(BaseModel):
     url: str
-    format: str = "best[height<=720]/best"  # ডিফল্ট সর্বোচ্চ 720p
+    format: str = "best[height<=720]/best"
 
 
 class DownloadResponse(BaseModel):
@@ -23,19 +24,20 @@ class DownloadResponse(BaseModel):
     status: str
     file_path: str | None = None
     title: str | None = None
+    download_url: str | None = None
 
 
 @app.get("/health")
 def health_check():
-    """হেলথ চেক এন্ডপয়েন্ট — হোস্টিং প্ল্যাটফর্ম এই এন্ডপয়েন্টটি সক্রিয় কিনা তা যাচাই করতে ব্যবহার করে"""
+    """হেলথ চেক এন্ডপয়েন্ট"""
     return {"status": "healthy"}
 
 
 @app.post("/api/download", response_model=DownloadResponse)
 async def download_video(request: DownloadRequest):
     """
-    ভিডিও ডাউনলোড করুন।
-    yt-dlp ডাউনলোড সম্পন্ন না করা পর্যন্ত অপেক্ষা করুন, তারপর ফাইল পাথ রিটার্ন করুন।
+    ভিডিও ডাউনলোড করুন (সার্ভারে সংরক্ষণ হবে)।
+    রিটার্ন করা download_url দিয়ে ফাইলটি ডাউনলোড করা যাবে।
     """
     job_id = str(uuid.uuid4())[:8]
     output_template = str(DOWNLOAD_DIR / f"{job_id}_%(title)s.%(ext)s")
@@ -51,13 +53,11 @@ async def download_video(request: DownloadRequest):
     }
 
     try:
-        # yt-dlp ব্লকিং অপারেশন, থ্রেড পুলে চালান যাতে ইভেন্ট লুপ ব্লক না হয়
         loop = asyncio.get_event_loop()
         info = await loop.run_in_executor(
             None, lambda: _run_ytdlp(request.url, ydl_opts)
         )
 
-        # ডাউনলোড করা ফাইল খুঁজুন
         downloaded_files = list(DOWNLOAD_DIR.glob(f"{job_id}_*"))
         if not downloaded_files:
             raise HTTPException(status_code=500, detail="ডাউনলোড ব্যর্থ, ফাইল পাওয়া যায়নি")
@@ -68,6 +68,7 @@ async def download_video(request: DownloadRequest):
             status="completed",
             file_path=file_path,
             title=info.get("title"),
+            download_url=f"/api/files/{job_id}",
         )
 
     except yt_dlp.utils.DownloadError as e:
@@ -84,8 +85,17 @@ def _run_ytdlp(url: str, opts: dict):
 
 @app.get("/api/files/{job_id}")
 async def get_file(job_id: str):
-    """ডাউনলোড করা ফাইলের পথ জিজ্ঞাসা করুন"""
+    """
+    ডাউনলোড করা ফাইলটি সরাসরি রিটার্ন করুন।
+    ব্রাউজারে এই URL খুললেই ফাইল ডাউনলোড হবে।
+    """
     files = list(DOWNLOAD_DIR.glob(f"{job_id}_*"))
     if not files:
         raise HTTPException(status_code=404, detail="ফাইল পাওয়া যায়নি")
-    return {"job_id": job_id, "file_path": str(files[0])}
+    
+    file_path = files[0]
+    return FileResponse(
+        path=str(file_path),
+        filename=file_path.name,
+        media_type="video/mp4",
+    )
