@@ -1,11 +1,30 @@
-[
-  {
-    "videoId": "আপনার ভিডিওর ১১ অক্ষরের ID",
-    "title": "আমার ভিডিও ১",
-    "files": [
-      {"label": "ভিডিও 360p", "mb": 12, "url": "রিলিজ ফাইলের লিংক"},
-      {"label": "ভিডিও 720p", "mb": 30, "url": "রিলিজ ফাইলের লিংক"},
-      {"label": "অডিও MP3", "mb": 4, "url": "রিলিজ ফাইলের লিংক"}
-    ]
-  }
-]
+{
+  "success": true,
+  "videoId": "abcdefghijk",
+  "title": "My YouTube Video",
+  "thumbnail": "https://example.com/thumbnail.jpg",
+  "duration": "05:30",
+  "files": [
+    {
+      "label": "ভিডিও 360p",
+      "quality": "360p",
+      "format": "mp4",
+      "mb": 12,
+      "url": "https://yourdomain.com/files/video360.mp4"
+    },
+    {
+      "label": "ভিডিও 720p",
+      "quality": "720p",
+      "format": "mp4",
+      "mb": 30,
+      "url": "https://yourdomain.com/files/video720.mp4"
+    },
+    {
+      "label": "অডিও MP3",
+      "quality": "128kbps",
+      "format": "mp3",
+      "mb": 4,
+      "url": "https://yourdomain.com/files/audio.mp3"
+    }
+  ]
+}
