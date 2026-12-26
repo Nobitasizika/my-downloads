@@ -1,8 +1,9 @@
+
 {
   "success": true,
-  "videoId": "abcdefghijk",
-  "title": "My YouTube Video",
-  "thumbnail": "https://example.com/thumbnail.jpg",
+  "videoId": "VIDEO_ID",
+  "title": "Video Title",
+  "thumbnail": "THUMBNAIL_URL",
   "duration": "05:30",
   "files": [
     {
@@ -10,21 +11,21 @@
       "quality": "360p",
       "format": "mp4",
       "mb": 12,
-      "url": "https://yourdomain.com/files/video360.mp4"
+      "url": "AUTHORIZED_360P_FILE_URL"
     },
     {
       "label": "ভিডিও 720p",
       "quality": "720p",
       "format": "mp4",
       "mb": 30,
-      "url": "https://yourdomain.com/files/video720.mp4"
+      "url": "AUTHORIZED_720P_FILE_URL"
     },
     {
       "label": "অডিও MP3",
       "quality": "128kbps",
       "format": "mp3",
       "mb": 4,
-      "url": "https://yourdomain.com/files/audio.mp3"
+      "url": "AUTHORIZED_MP3_FILE_URL"
     }
   ]
 }
